@@ -1,0 +1,41 @@
+services:
+  bd:
+    image: mysql
+    # los datos de la base de datos estan en el archivo .env
+    # (copio .env-copia y lo renombro a .env)
+    env_file:
+      - .env
+    volumes:
+      - mysql-data:/var/lib/mysql
+      # script que crea las tablas y mete los datos de prueba la primera vez
+      - ./bd/tienda.sql:/docker-entrypoint-initdb.d/tienda.sql
+    ports:
+      - 3307:3306
+
+  php:
+    image: vicentett1/php-xdebug:1.0
+    depends_on:
+      - bd
+    volumes:
+      - type: bind
+        source: ./web
+        target: /var/www/html
+    env_file:
+      - .env
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - 8085:80
+
+  phpmyadmin:
+    image: phpmyadmin
+    depends_on:
+      - bd
+    ports:
+      - 8086:80
+    environment:
+      - PMA_HOST=bd
+
+
+volumes:
+  mysql-data:
